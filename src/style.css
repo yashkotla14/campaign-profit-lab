@@ -295,3 +295,76 @@ small,
   color: var(--teal);
   line-height: 1.35;
 }
+.field small {
+  display: block;
+  font-size: 13px;
+  margin-top: 2px;
+}
+.evidence p {
+  font-size: 15px;
+}
+.calc .eyebrow {
+  color: var(--muted);
+}
+.calc button {
+  font-size: 14px;
+}
+.field {
+  margin: 16px 0;
+  font-weight: 550;
+}
+.entry {
+  padding: 5px 10px;
+  gap: 4px;
+  border: 1px solid #b8c2c6;
+  border-radius: 6px;
+  background: white;
+  color: var(--muted);
+}
+.entry input {
+  appearance: textfield;
+  text-align: right;
+  width: 63px;
+  color: var(--ink);
+  border: 0;
+  padding: 2px 0;
+}
+input::-webkit-inner-spin-button {
+  appearance: none;
+}
+input[type="range"] {
+  display: block;
+  appearance: none;
+  width: 100%;
+  margin: 6px 0 0;
+  border-block: 10px solid transparent;
+  background-clip: content-box !important;
+  box-sizing: content-box;
+  background: linear-gradient(var(--teal), var(--teal)) no-repeat #dae1e1;
+  border-radius: 5px;
+  height: 6px;
+}
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  background: var(--teal);
+  border: 2px solid white;
+  box-shadow: 0 0 0 1px var(--teal);
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+}
+.model {
+  margin-top: 14px;
+  background: #eff6f3;
+  padding: 15px 18px;
+  border-radius: 12px;
+  font-size: 15px;
+}
+.model b {
+  color: var(--ink);
+}
+.model .between {
+  margin-top: 10px;
+  border-top: 1px solid #d5e4de;
+  padding-top: 10px;
+}
