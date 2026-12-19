@@ -1,10 +1,10 @@
 # Campaign Profit Lab | Product requirements
 
-**Version:** 0.1 · **Status:** Proposed · **Deployment:** Static Vercel portfolio site
+[Live application](https://campaign-profit-lab.vercel.app) · [Decision memo](MEMO.md)
 
 ## Decision and audience
 
-A retail growth lead is deciding whether to send another promotional email, which version to send, and whether tighter targeting is worth the complexity. They need to distinguish sales caused by the campaign from sales that would have happened without it. The analyst needs to defend the denominator, assumptions, and uncertainty; a recruiter should grasp the decision without knowing statistics.
+A retail growth lead is deciding whether to send another promotional email, which version to send, and whether tighter targeting is worth the complexity. They need to distinguish sales caused by the campaign from sales that would have happened without it. A growth lead should be able to explain the decision in plain English. Analysts can check the customer counts, assumptions and uncertainty behind it.
 
 **Real data:** The 2008 [Hillstrom MineThatData challenge](https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html?m=0) describes 64,000 past customers randomized to a men’s-merchandise email, a women’s-merchandise email, or no email. Outcomes cover the following two weeks. The labels describe the merchandise featured, not recipient gender.
 
@@ -17,7 +17,7 @@ A retail growth lead is deciding whether to send another promotional email, whic
 
 ## Scope
 
-Ship the executive decision screen, full comparison, economics controls, a targeting result or explicit inconclusive state, and a methods panel. No live backend, login, paid service, AI chat, customer PII, or granular rows in the deployed assets. Do not fabricate CAC, true profit, long-term retention, lifetime value, or marketing ROI. This historical experiment shows how to decide, not how a current retailer will perform.
+The static site serves only aggregate data. The campaign comparison, calculator, targeting check and methods panel run in the browser without a login or backend. The two-week experiment measures customer spend. It cannot establish realized profit, acquisition cost, lifetime value or long-term retention. Applying the result to a current audience requires a fresh test.
 
 ## Acceptance
 

@@ -31,6 +31,6 @@ Prespecify a few interpretable, pre-treatment segments (e.g., recency buckets or
 
 ## Static implementation and tests
 
-Use Python and DuckDB/SQL offline for the data audit, arm metrics, and aggregate outputs. Export small, versioned JSON and CSV; React + TypeScript + Vite displays them and applies scenario arithmetic in the browser. Put formulas and recommended defaults in one place. No backend, APIs, secrets, or runtime AI. Static Vercel Hobby for the noncommercial portfolio.
+Python and DuckDB audit the source and write versioned JSON and CSV summaries. React, TypeScript and Vite deliver a static site on Vercel Hobby. The browser calculates scenarios locally using the shared formulas in [model.ts](src/model.ts) and the defaults from [analysis.py](analysis.py). The deployed files contain no credentials or individual customer records.
 
 Test definitions on labeled synthetic fixtures, then reconcile real arm totals to the source. Test missing versus zero, 10,000 scaling, overlapping/shared control interpretation, scenario thresholds, empty segments, deterministic reruns, slider/number input parity, and matching CSV exports. Keep analysis-specific tests even if the UI library changes.
