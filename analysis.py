@@ -164,3 +164,15 @@ def build():
         target=target,
         direct=difference(arms[1], arms[2], boot[1] - boot[2]),
     )
+
+
+if __name__ == "__main__":
+    result = build()
+    Path("src/trial.v1.json").write_text(
+        json.dumps(result, indent=2, allow_nan=False) + "\n"
+    )
+    with open("public/arms.v1.csv", "w") as f:
+        writer = csv.DictWriter(f, [*result["arms"][0]], extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(result["arms"])
+    print(json.dumps(result))
