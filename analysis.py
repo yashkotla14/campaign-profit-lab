@@ -61,3 +61,25 @@ def bootstrap(x, rng):
     # Multinomial resampling of unique values is equivalent to resampling rows
     values, counts = np.unique(x, return_counts=True)
     return rng.multinomial(len(x), counts / len(x), N) @ values / len(x)
+
+
+def wilson(a):
+    p, n, z = a["purchaseRate"], a["n"], 1.95996398454
+    center = (p + z * z / (2 * n)) / (1 + z * z / n)
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    return center - half, center + half
+
+
+def difference(a, b, samples):
+    p, q = a["purchaseRate"], b["purchaseRate"]
+    l, u = wilson(a)
+    v, w = wilson(b)
+    lo, hi = np.quantile(samples, [0.025, 0.975])
+    return dict(
+        spend=[a["mean"] - b["mean"], lo, hi],
+        buyers=[
+            p - q,
+            p - q - math.hypot(p - l, w - q),
+            p - q + math.hypot(u - p, q - v),
+        ],
+    )
