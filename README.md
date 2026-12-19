@@ -41,3 +41,15 @@ Retrieved 2026-12-16, release 2008.03.20, SHA-256 `0e5893329d8b93cefecc571777672
 | Women’s | 21,387 | 3,238 | 189 | 23,038.11 |
 
 Use Methods for formulas and inference. Holdout estimates condition on fixed arm sizes. For each arm, average matching spend with zero weight on mismatches, then sum those means. This equals weighting each match by split size / arm count before averaging over everyone. The two score components in the aggregate covariance are spend and planned contact share. For policy differences, subtract scores within person before computing covariance. Apply weights (margin fraction, negative cost) to the estimate and covariance for each scenario. Holdout independence applies to policy selection. The full experiment comparison uses all assignments, including the holdout.
+
+## 90-second walkthrough
+
+- **0–20 seconds** Open on Send. The no-email customers would already account for about $6,528 per 10,000. Only the teal $7,698 is additional sales.
+- **20–40 seconds** At 40% margin change cost from $0.05 to $0.31 and then $0.45. Watch uncertainty move the call from Send to Test again to Hold. The observed bars stay fixed.
+- **40–55 seconds** Reset, switch to women’s merchandise and compare the smaller lift. Open Experiment results for the direct comparison.
+- **55–75 seconds** Open Targeting check. Recent buyers alone left money on the table under these assumptions. Download analysis for exact values.
+- **75–90 seconds** Open Methods for the original source, checksum and offline analysis command. Confirm costs and run a fresh controlled test before using the result today.
+
+## Release verification · 2026-12-16
+
+[Production on Vercel Hobby](https://campaign-profit-lab.vercel.app) passed signed-out Chromium checks at 1360, 390 and 320 pixels. Keyboard navigation, campaign switching, slider and numeric edits, all three actions, blank cost, unchanged evidence, reset, holdout and matching export passed. The published arm file matched the local CSV byte for byte. The raw path returned 404. Two Python and three TypeScript-model tests passed, along with lint, typecheck and build. To repeat the public check run `node tests/browser.mjs https://campaign-profit-lab.vercel.app`.
