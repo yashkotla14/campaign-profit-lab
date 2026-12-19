@@ -17,3 +17,14 @@ test("unknown is distinct from zero", () => {
     assert.equal(model(x, defaults), null);
   assert.equal(model([0, 0, 0], defaults).action, "Hold");
 });
+test("paired policy and selected CSV use same economics", () => {
+  const s = { margin: 35, cost: 0.11 };
+  const paired = policy(target.paired, s)[0];
+  assert.ok(
+    Math.abs(
+      paired - policy(target.targeted, s)[0] + policy(target.all, s)[0],
+    ) < 1e-8,
+  );
+  assert.ok(csv(2, s).includes("Women’s email,35,0.11,Test again"));
+  assert.ok(csv(2, s).includes(model(arms[2].lift.spend, s).net.join(",")));
+});
