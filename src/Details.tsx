@@ -94,3 +94,70 @@ export function Methods() {
     </article>
   );
 }
+function Experiment() {
+  return (
+    <article>
+      <h2>Two-week experiment</h2>
+      <p>
+        The 64,000 past customers were randomly split into three groups. Men’s
+        and women’s refer to the products featured in each email. Everyone
+        counts, including people who spent nothing.
+      </p>
+      <div className="scroll" tabIndex={0}>
+        <table>
+          <thead>
+            <tr>
+              <th>Outcome</th>
+              {names.map((n) => (
+                <th key={n}>{n}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {[
+              "Assigned",
+              "Visitors",
+              "Visit rate",
+              "Buyers",
+              "Purchase rate",
+              "Customer spend",
+              "Spend per assigned customer",
+              "Sales per 10,000",
+              "Purchase lift vs no email",
+              "Extra buyers per 10,000",
+              "Extra sales per 10,000",
+            ].map((title, i) => (
+              <tr key={title}>
+                <th>{title}</th>
+                {arms.map((a) => (
+                  <td key={a.segment}>
+                    {[
+                      num(a.n),
+                      num(a.visitors),
+                      (a.visitRate * 100).toFixed(3) + "%",
+                      num(a.buyers),
+                      (a.purchaseRate * 100).toFixed(3) + "%",
+                      money(a.sales, 2),
+                      money(a.mean, 5),
+                      money(a.mean * scale),
+                      a.lift && (a.lift.buyers[0] * 100).toFixed(3) + " pp",
+                      a.lift && num(a.lift.buyers[0] * scale),
+                      a.lift && money(a.lift.spend[0] * scale),
+                    ][i] ?? "Baseline"}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>
+        In a direct comparison, the men’s email generated an estimated{" "}
+        {money(direct.spend[0] * scale)} more in sales per 10,000 than the
+        women’s email (95% interval {money(direct.spend[1] * scale)} to{" "}
+        {money(direct.spend[2] * scale)}). Both comparisons against no email
+        share the same baseline.
+      </p>
+    </article>
+  );
+}
