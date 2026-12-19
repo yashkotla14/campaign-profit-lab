@@ -1,0 +1,10 @@
+.local/
+.venv/
+node_modules/
+dist/
+.vercel/
+__pycache__/
+.env*
+.ruff_cache/
+raw.csv
+*DataMiningChallenge*.csv
