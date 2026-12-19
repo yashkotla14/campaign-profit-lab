@@ -161,3 +161,105 @@ function Experiment() {
     </article>
   );
 }
+function Target({ s }: { s: Scenario }) {
+  const [, lo, hi] = policy(target.paired, s);
+  return (
+    <article>
+      <h2>
+        {!valid(s)
+          ? "Insufficient evidence"
+          : hi < 0
+            ? "Sending to everyone beat targeting recent buyers."
+            : lo <= 0
+              ? "We couldn’t confirm a better audience."
+              : policy(target.targeted, s)[1] > 0
+                ? "Targeting performed better than both alternatives."
+                : "Targeting beat sending to everyone but may not cover costs."}
+      </h2>
+      <p>
+        Using half the data, we chose the {names[target.rule[0]].toLowerCase()}{" "}
+        for customers who bought within {target.rule[1]} months (
+        {(target.targeted.share * 100).toFixed(1)}% of the test group), versus
+        the {names[target.blanket].toLowerCase()} for everyone. Both were
+        evaluated on the other {num(holdout)} customers, who played no part in
+        choosing the offers.
+      </p>
+      {valid(s) && (
+        <>
+          <h3>Modeled contribution per 10,000 eligible customers</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Comparison</th>
+                <th>Estimate</th>
+                <th>95% interval</th>
+              </tr>
+            </thead>
+            <tbody>
+              {policies.map(([label, r]) => {
+                const [point, l, h] = policy(r, s);
+                return (
+                  <tr key={label}>
+                    <th>{label}</th>
+                    <td>{money(point)}</td>
+                    <td>
+                      {money(l)} to {money(h)}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </>
+      )}
+      <p>
+        Holdout counts (recent / total) ·{" "}
+        {target.counts
+          .map(([n, k], j) => names[j] + " " + num(k) + " / " + num(n))
+          .join(" · ")}
+        . The targeted policy matched{" "}
+        {num(target.targeted.matches.reduce((a, b) => a + b))} assignments. See
+        Methods for weighting and paired intervals.
+      </p>
+    </article>
+  );
+}
+export function Details({ index, s }: { index: number; s: Scenario }) {
+  const [targeting, set] = useState(false);
+  return (
+    <>
+      <div className="tabs">
+        {["Experiment results", "Targeting check"].map((t, i) => (
+          <button
+            key={t}
+            aria-pressed={targeting === !!i}
+            onClick={() => set(!!i)}
+          >
+            {t}
+          </button>
+        ))}
+        {model(arms[index].lift?.spend, s) && (
+          <a
+            download="campaign-v1.csv"
+            href={
+              "data:text/csv;charset=utf-8," + encodeURIComponent(csv(index, s))
+            }
+          >
+            <svg
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              <path d="M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6" />
+            </svg>
+            Download analysis
+          </a>
+        )}
+      </div>
+      {targeting ? <Target s={s} /> : <Experiment />}
+    </>
+  );
+}
