@@ -113,3 +113,35 @@ def contrast(groups, left, right):
         cov += np.cov(scores.T) / len(months)
         matches.append(int(sum(a == i)))
     return dict(spend=value[0], share=value[1], cov=cov.tolist(), matches=matches)
+
+
+def targeting(data):
+    rng = np.random.default_rng(42)
+    train, test = [], []
+    for d in data:
+        for split, idx in zip(
+            (train, test), np.array_split(rng.permutation(len(d["spend"])), 2)
+        ):
+            split.append((d["spend"][idx], d["recency"][idx]))
+    none = (0, 12)
+
+    def score(policy):
+        r = contrast(train, policy, none)
+        return r["spend"] * DEFAULT["margin"] / 100 - r["share"] * DEFAULT["cost"]
+
+    blanket = max([(1, 12), (2, 12)], key=score)
+    choices = [(i, c) for c in (3, 6, 9) if eligible(train, c) for i in (1, 2)]
+    if not choices:
+        raise ValueError("Insufficient selection data")
+    rule = max(choices, key=score)
+    if not eligible(test, rule[1]):
+        raise ValueError("Insufficient evaluation data")
+    return dict(
+        rule=rule,
+        blanket=blanket[0],
+        minimum=MIN,
+        counts=[[len(g[0]), int(sum(g[1] <= rule[1]))] for g in test],
+        targeted=contrast(test, rule, none),
+        all=contrast(test, blanket, none),
+        paired=contrast(test, rule, blanket),
+    )
