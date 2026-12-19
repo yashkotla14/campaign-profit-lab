@@ -1,0 +1,57 @@
+import csv, hashlib, json, math
+from pathlib import Path
+from decimal import Decimal
+import duckdb
+import numpy as np
+
+RAW = Path(".local/raw.csv")
+SHA = "0e5893329d8b93cefecc571777672028290ab69865718020c78c7284f291aece"
+LABELS = ["No E-Mail", "Mens E-Mail", "Womens E-Mail"]
+DEFAULT = dict(margin=40, cost=0.05)
+MIN = 500
+N = 10000
+
+
+def audit():
+    if hashlib.sha256(RAW.read_bytes()).hexdigest() != SHA:
+        raise ValueError("Source checksum changed")
+    db = duckdb.connect()
+    db.execute(
+        "create table trial as select * from read_csv_auto('.local/raw.csv', parallel=false)"
+    )
+    cols = [r[0] for r in db.execute("describe trial").fetchall()]
+    assert (
+        cols
+        == "recency history_segment history mens womens zip_code newbie channel segment visit conversion spend".split()
+    )
+    missing = " or ".join(c + " is null" for c in cols)
+    assert db.execute(f"""select count(*),countif({missing}),
+        countif(visit not in (0,1) or conversion not in (0,1) or spend<0
+        or not isfinite(spend) or conversion>visit or (conversion=1)<>(spend>0)
+        or recency not between 1 and 12) from trial""").fetchone() == (64000, 0, 0)
+    totals = db.execute("""select segment,count(*) n,sum(visit) visitors,sum(conversion) buyers,
+        sum(spend::decimal(12,2)) sales, median(spend) med,avg(visit) visitRate,
+        avg(conversion) purchaseRate,avg(spend::decimal(12,2)) mean
+        from trial group by segment""")
+    names = [c[0] for c in totals.description]
+    arms = {r[0]: dict(zip(names, r)) for r in totals.fetchall()}
+    assert set(arms) == set(LABELS)
+    # Independent reconciliation without DuckDB or floating point dollars
+    with RAW.open() as f:
+        rows = list(csv.DictReader(f))
+    for name, a in arms.items():
+        subset = [r for r in rows if r["segment"] == name]
+        assert [a[k] for k in ("n", "visitors", "buyers", "sales")] == [
+            len(subset),
+            sum(int(r["visit"]) for r in subset),
+            sum(int(r["conversion"]) for r in subset),
+            sum(Decimal(r["spend"]) for r in subset),
+        ]
+        a["sales"] = float(a["sales"])
+    data = [
+        db.execute(
+            "select spend, recency from trial where segment=? order by rowid", [s]
+        ).fetchnumpy()
+        for s in LABELS
+    ]
+    return [arms[s] for s in LABELS], data
