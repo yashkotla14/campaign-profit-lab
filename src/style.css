@@ -368,3 +368,76 @@ input[type="range"]::-webkit-slider-thumb {
   border-top: 1px solid #d5e4de;
   padding-top: 10px;
 }
+details {
+  padding: 18px 0;
+  color: var(--muted);
+}
+summary {
+  font-size: 15px;
+  font-weight: 600;
+}
+details p {
+  margin-top: 12px;
+}
+.tabs {
+  gap: 30px;
+  border-bottom: 1px solid #ccd3d0;
+  margin: 12px 0 25px;
+}
+.tabs button {
+  padding: 14px 0;
+  border-bottom: 3px solid transparent;
+  color: var(--muted);
+  font-size: 16px;
+}
+.tabs [aria-pressed="true"] {
+  color: var(--teal);
+  border-color: currentColor;
+}
+.tabs a {
+  margin-left: auto;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+article {
+  padding-bottom: 40px;
+}
+article p {
+  margin: 12px 0 20px;
+  max-width: 85ch;
+}
+.scroll {
+  overflow: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+td,
+th {
+  padding: 11px 6px;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+}
+th:first-child {
+  text-align: left;
+}
+dialog {
+  width: min(720px, 94%);
+  color: inherit;
+  padding: 32px;
+  border: none;
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+dialog::backdrop {
+  background: #17213277;
+}
+.close {
+  float: right;
+  position: sticky;
+  top: 0;
+  background: white;
+  padding: 6px;
+}
