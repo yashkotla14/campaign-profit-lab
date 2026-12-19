@@ -55,3 +55,9 @@ def audit():
         for s in LABELS
     ]
     return [arms[s] for s in LABELS], data
+
+
+def bootstrap(x, rng):
+    # Multinomial resampling of unique values is equivalent to resampling rows
+    values, counts = np.unique(x, return_counts=True)
+    return rng.multinomial(len(x), counts / len(x), N) @ values / len(x)
