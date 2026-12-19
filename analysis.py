@@ -83,3 +83,33 @@ def difference(a, b, samples):
             p - q + math.hypot(u - p, q - v),
         ],
     )
+
+
+def eligible(groups, cut):
+    return all(min(sum(g[1] <= cut), sum(g[1] > cut)) >= MIN for g in groups)
+
+
+def contrast(groups, left, right):
+    # Each arm contributes its sample mean (inverse empirical assignment probability).
+    value = np.zeros(2)
+    cov = np.zeros((2, 2))
+    matches = []
+    for i, (sales, months) in enumerate(groups):
+
+        def action(policy):
+            arm, cut = policy
+            return np.where(months <= cut, arm, 0)
+
+        a, b = action(left), action(right)
+        weight = (a == i).astype(float) - (b == i)
+        # Cost applies to every planned contact, including unmatched assignments.
+        share = (
+            ((a != 0).astype(float) - (b != 0))
+            * len(months)
+            / sum(len(g[0]) for g in groups)
+        )
+        scores = np.column_stack([weight * sales, share])
+        value += scores.mean(axis=0)
+        cov += np.cov(scores.T) / len(months)
+        matches.append(int(sum(a == i)))
+    return dict(spend=value[0], share=value[1], cov=cov.tolist(), matches=matches)
