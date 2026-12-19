@@ -145,3 +145,22 @@ def targeting(data):
         all=contrast(test, blanket, none),
         paired=contrast(test, rule, blanket),
     )
+
+
+def build():
+    arms, data = audit()
+    target = targeting(data)
+    rng = np.random.default_rng(2008)
+    boot = [bootstrap(d["spend"], rng) for d in data]
+    for i in (1, 2):
+        arms[i]["lift"] = difference(arms[i], arms[0], boot[i] - boot[0])
+    return dict(
+        version="2008.03.20-v1",
+        source=Path("source.url").read_text().strip(),
+        retrieved="2026-12-16",
+        sha256=SHA,
+        defaults=DEFAULT,
+        arms=arms,
+        target=target,
+        direct=difference(arms[1], arms[2], boot[1] - boot[2]),
+    )
