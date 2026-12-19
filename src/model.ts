@@ -35,3 +35,15 @@ export function model(spend: number[] | undefined, s: Scenario) {
   const net = [even, low, high].map((x) => (x - s.cost) * scale);
   return net.every(Number.isFinite) ? { even, low, high, action, net } : null;
 }
+export function policy(r: typeof target.all, s: Scenario) {
+  const m = s.margin / 100,
+    c = s.cost,
+    v = r.cov;
+  const point = m * r.spend - c * r.share;
+  const half =
+    1.96 *
+    Math.sqrt(
+      Math.max(0, m * m * v[0][0] + c * c * v[1][1] - 2 * m * c * v[0][1]),
+    );
+  return [point, point - half, point + half].map((x) => x * scale);
+}
